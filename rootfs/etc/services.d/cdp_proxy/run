@@ -1,0 +1,13 @@
+#!/bin/sh
+
+set -u # Treat unset variables as an error.
+
+PORT="${CDP_PROXY_PORT:-9223}"
+
+# Wait for internal CDP endpoint so proxy doesn't spam failed connects at boot.
+until curl -sf --max-time 2 http://127.0.0.1:9222/json/version >/dev/null 2>&1; do
+    sleep 1
+done
+
+echo "[cdp-proxy] starting proxy on 0.0.0.0:${PORT} -> 127.0.0.1:9222"
+exec /opt/venv/bin/python /usr/local/bin/cdp-proxy.py

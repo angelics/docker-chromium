@@ -20,7 +20,7 @@ FROM jlesage/baseimage-gui:alpine-3.23-v4.11.3
 ARG DOCKER_IMAGE_VERSION=
 
 # Define software versions.
-ARG CHROMIUM_VERSION=147.0.7727.116-r0
+ARG CHROMIUM_VERSION=149.0.7827.53-r0
 
 # Define software download URLs.
 
@@ -36,6 +36,7 @@ RUN \
 RUN \
     add-pkg \
         adwaita-icon-theme \
+        curl \
         mesa-gl \
         mesa-dri-gallium \
         mesa-va-gallium \
@@ -57,6 +58,18 @@ RUN \
 COPY rootfs/ /
 COPY --from=pid-namespace-check /tmp/check_pid_namespace /usr/bin/
 
+# Keep scripts executable when build context loses Unix file modes.
+RUN \
+    chmod +x \
+        /startapp.sh \
+        /etc/cont-init.d/55-chromium.sh \
+        /etc/services.d/app/healthcheck.sh \
+        /etc/services.d/app/params \
+        /etc/services.d/cdp_proxy/disabled \
+        /etc/services.d/cdp_proxy/run \
+        /etc/services.d/default/cdp_proxy.dep \
+        /usr/local/bin/cdp-proxy.py
+
 # Set internal environment variables.
 RUN \
     set-cont-env APP_NAME "Chromium" && \
@@ -66,10 +79,12 @@ RUN \
 
 # Set public environment variables.
 ENV \
-    CHROMIUM_APP_URL=
+    CHROMIUM_APP_URL= \
+    CDP_PROXY_ENABLED=0 \
+    CDP_PROXY_PORT=9223
 
 # Expose ports.
-EXPOSE 5801
+EXPOSE 5801 9223
 
 # Health check — catches hung processes (e.g. deadlocked Selenium lock).
 # Works in both automation and browser-only modes: checks Flask /api/status
