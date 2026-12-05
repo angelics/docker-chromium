@@ -46,7 +46,7 @@ RUN \
 
 # Install Python dependencies.
 RUN python3 -m venv /opt/venv && \
-    /opt/venv/bin/pip install --no-cache-dir selenium>=4.15.0 setuptools>=69.0.0 python-dotenv>=1.0.0 websockets>=12.0 flask>=3.0.0 requests>=2.33.0 matplotlib>=3.10.0
+    /opt/venv/bin/pip install --no-cache-dir selenium>=4.15.0 setuptools>=69.0.0 python-dotenv>=1.0.0 websockets>=12.0 flask>=3.0.0 requests>=2.33.0 pandas>=2.0.0 numpy>=1.24.0 matplotlib>=3.10.0
 ENV PATH="/opt/venv/bin:$PATH"
 
 # Generate and install favicons.
@@ -67,7 +67,6 @@ RUN \
         /etc/services.d/app/params \
         /etc/services.d/cdp_proxy/disabled \
         /etc/services.d/cdp_proxy/run \
-        /etc/services.d/default/cdp_proxy.dep \
         /usr/local/bin/cdp-proxy.py
 
 # Set internal environment variables.
@@ -99,4 +98,4 @@ LABEL \
       org.label-schema.description="Docker container for Chromium" \
       org.label-schema.version="${DOCKER_IMAGE_VERSION:-unknown}" \
       org.label-schema.vcs-url="https://github.com/jlesage/docker-chromium" \
-      org.label-schema.schema-version="1.0"
+      org.label-schema.schema-version=1.0
